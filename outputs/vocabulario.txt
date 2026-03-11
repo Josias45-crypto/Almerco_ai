@@ -1,0 +1,270 @@
+1000
+1000 dpi
+144
+144 hz
+144hz
+15
+15 core
+15 i5
+15 pulgadas
+156
+156 i5
+16
+16 gb
+16000
+16000 dpi
+16gb
+16gb ssd
+16k
+16k dpi
+24
+24 fhd
+24 ips
+24 pulgadas
+27
+27 4k
+27 pulgadas
+27 uhd
+3050
+32
+32 144hz
+32 curvo
+4k
+4k uhd
+512
+512 ssd
+60hz
+71
+71 surround
+75hz
+8gb
+8gb ram
+acer
+acer gaming
+acer ideapad
+acer laptop
+acer notebook
+aoc
+aoc 27
+aoc monitor
+apple
+apple gaming
+apple ideapad
+apple laptop
+apple notebook
+asus
+asus ideapad
+asus laptop
+audífonos
+audífonos overear
+auriculares
+auriculares gaming
+auriculares inalámbricos
+benq
+benq 24
+benq 27
+benq 32
+benq monitor
+blue
+bluetooth
+bose
+bose audífonos
+bose auriculares
+bose headset
+bt
+cancelling
+compact
+compact keyboard
+compacto
+core
+core i5
+corsair
+corsair mechanical
+corsair mouse
+corsair ratón
+corsair teclado
+corsair wireless
+curvo
+curvo 144
+curvo 32
+dell
+dell 24
+dell 27
+dell ideapad
+dell laptop
+dell monitor
+dell notebook
+dpi
+dpi rgb
+ergonomic
+ergonómico
+fhd
+fhd ips
+full
+full hd
+gaming
+gaming 16000
+gaming 16k
+gaming 71
+gaming laptop
+gaming mecánico
+gaming rtx
+gb
+gb 512
+hd
+headphones
+headphones wireless
+headset
+headset gaming
+hp
+hp ideapad
+hp laptop
+hp notebook
+hyperx
+hyperx mechanical
+hyperx teclado
+hyperx wireless
+hz
+hz gaming
+i5
+i5 8gb
+i7
+i7 16
+i7 16gb
+ideapad
+ideapad 15
+inalámbrico
+inalámbrico compacto
+inalámbrico ergonómico
+inalámbricos
+inalámbricos bt
+ips
+ips 75hz
+ips full
+jabra
+jabra audífonos
+jabra auriculares
+jabra headphones
+jabra headset
+jbl
+jbl audífonos
+jbl auriculares
+jbl headphones
+jbl headset
+keyboard
+keyboard rgb
+laptop
+laptop 156
+laptop gaming
+laptop i7
+laptop rtx3050
+lenovo
+lenovo ideapad
+lenovo laptop
+lenovo notebook
+lg
+lg 24
+lg 27
+lg monitor
+logitech
+logitech audífonos
+logitech auriculares
+logitech headphones
+logitech headset
+logitech mechanical
+logitech mouse
+logitech ratón
+logitech teclado
+logitech wireless
+mechanical
+mechanical keyboard
+mecánico
+mecánico rgb
+mecánico switch
+monitor
+monitor 24
+monitor 27
+monitor aoc
+monitor benq
+monitor curvo
+monitor dell
+monitor lg
+monitor samsung
+monitor viewsonic
+mouse
+mouse ergonomic
+mouse gaming
+mouse inalámbrico
+mouse óptico
+noise
+noise cancelling
+notebook
+notebook 15
+overear
+overear noise
+pulgadas
+pulgadas 4k
+pulgadas i5
+pulgadas ips
+ram
+ratón
+ratón gaming
+razer
+razer mouse
+razer ratón
+razer teclado
+razer wireless
+redragon
+redragon mechanical
+redragon teclado
+redragon wireless
+rgb
+roccat
+roccat mouse
+roccat wireless
+rtx
+rtx 3050
+rtx3050
+samsung
+samsung 24
+samsung 27
+samsung 32
+samsung monitor
+sennheiser
+sennheiser audífonos
+sennheiser auriculares
+sennheiser headphones
+sennheiser headset
+sony
+sony audífonos
+sony auriculares
+sony headphones
+sony headset
+ssd
+ssd 512
+steelseries
+steelseries mouse
+steelseries ratón
+steelseries wireless
+surround
+switch
+switch blue
+teclado
+teclado gaming
+teclado inalámbrico
+teclado mecánico
+uhd
+uhd 60hz
+usb
+usb 1000
+viewsonic
+viewsonic 24
+viewsonic 27
+viewsonic 32
+viewsonic monitor
+wireless
+wireless bluetooth
+wireless compact
+wireless mouse
+óptico
+óptico usb
