@@ -21,7 +21,7 @@ models/*.keras
 models/*.h5
 
 # Outputs generados (regenerables corriendo los scripts)
-outputs/*.png
+# outputs/*.png   ← Incluimos las imágenes como evidencia de cada PR
 outputs/*.npz
 
 # IDEs
