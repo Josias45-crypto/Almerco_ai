@@ -64,6 +64,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import tensorflow as tf
+import joblib
+import json
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from tensorflow.keras import Sequential
@@ -74,6 +76,8 @@ from tensorflow.keras.layers import Dense, Dropout, Input
 # ─────────────────────────────────────────────────────────────
 INPUT_CSV   = "data/productos_con_clusters.csv"
 MODEL_PATH  = "models/price_predictor.keras"
+SCALER_PATH = "models/scaler.joblib"
+META_PATH   = "models/metadata.json"
 OUTPUT_DIR  = "outputs"
 
 RANDOM_STATE = 42
@@ -135,7 +139,7 @@ def preparar_datos(df: pd.DataFrame):
     y_train = y_train.astype(np.float32)
     y_test  = y_test.astype(np.float32)
 
-    return X_train_scaled, X_test_scaled, y_train, y_test, X.columns
+    return X_train_scaled, X_test_scaled, y_train, y_test, X.columns, scaler
 
 
 def construir_modelo(input_dim: int):
@@ -201,7 +205,7 @@ def main():
     print(f"📥 Cargando datos agrupados: {INPUT_CSV} …")
     df = pd.read_csv(INPUT_CSV)
 
-    X_train, X_test, y_train, y_test, feature_names = preparar_datos(df)
+    X_train, X_test, y_train, y_test, feature_names, scaler = preparar_datos(df)
 
     # 3. Construir modelo
     print("\n🏗️ Construyendo Red Neuronal Artificial (ANN) …")
@@ -224,13 +228,25 @@ def main():
     print(f"   MSE final : {eval_res[0]:.2f}")
     print(f"   MAE final : {eval_res[1]:.2f} S/  (Error promedio en soles)")
 
-    # 6. Guardar Gráficos y Modelo
+    # 6. Guardar Gráficos, Modelo y Metadatos
     os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     graficar_historial(history)
     model.save(MODEL_PATH)
+    joblib.dump(scaler, SCALER_PATH)
+    
+    metadata = {
+        "feature_names": list(feature_names),
+        "categorias": list(df["categoria"].unique()),
+        "marcas": list(df["marca"].unique())
+    }
+    with open(META_PATH, "w") as f:
+        json.dump(metadata, f)
+
     print(f"💾 Modelo guardado en: {MODEL_PATH}")
+    print(f"💾 Scaler guardado en: {SCALER_PATH}")
+    print(f"💾 Metadatos guardados en: {META_PATH}")
 
     # 7. Una prediccion de ejemplo
     y_pred = model.predict(X_test[:5], verbose=0).flatten()

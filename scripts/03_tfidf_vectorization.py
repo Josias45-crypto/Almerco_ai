@@ -77,6 +77,7 @@ import string
 import nltk
 import numpy as np
 import pandas as pd
+import joblib
 from scipy.sparse import save_npz
 from scipy.sparse.linalg import norm as sparse_norm
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -88,6 +89,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 INPUT_PATH      = "data/productos_limpios.csv"
 OUTPUT_DIR      = "outputs"
 NPZ_PATH        = f"{OUTPUT_DIR}/matriz_tfidf.npz"
+VECTORIZER_PATH = f"models/tfidf_vectorizer.joblib"
 VOCAB_PATH      = f"{OUTPUT_DIR}/vocabulario.txt"
 SIM_PATH        = f"{OUTPUT_DIR}/similitudes_ejemplo.csv"
 
@@ -358,10 +360,13 @@ def main():
     # 6. Demostración matemática de similitud coseno
     demostrar_similitud_manual(df, matriz, vectorizador, n=3)
 
-    # 7. Exportar Matriz TF-IDF
+    # 7. Exportar Matriz TF-IDF y Vectorizador
     os.makedirs(OUTPUT_DIR, exist_ok=True)
+    os.makedirs("models", exist_ok=True)
     save_npz(NPZ_PATH, matriz)
-    print(f"💾 Matriz TF-IDF guardada: {NPZ_PATH}")
+    joblib.dump(vectorizador, VECTORIZER_PATH)
+    print(f"💾 Matriz TF-IDF guardada    : {NPZ_PATH}")
+    print(f"💾 Vectorizador TF-IDF guardado: {VECTORIZER_PATH}")
 
     # 8. Exportar vocabulario
     with open(VOCAB_PATH, "w", encoding="utf-8") as f:

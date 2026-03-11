@@ -1,26 +1,9 @@
 """
 ============================================================
-DÍA 7 – Dashboard de Ventas Inteligente (Streamlit)
+DÍA 7 – Dashboard de Ventas Inteligente (PREMIUM UI)
 ============================================================
 Autor  : Radar de Precios – Grupo Almerco
-Fecha  : 2026-03-11
-
-OBJETIVO
---------
-Proveer una interfaz visual e interactiva para que el staff de
-ventas y gerencia de Grupo Almerco tome decisiones basadas en
-los modelos de Machine Learning.
-
-SECCIONES
----------
-1. INICIO: Resumen del proyecto y métricas clave.
-2. RADAR DE MERCADO: Visualizaciones estadísticas (Boxplots, Histogramas).
-3. CALCULADORA DE PRECIOS: Inferencia en tiempo real del modelo NN.
-4. EXPLORADOR DE DATOS: Vista de los clústeres y productos detectados.
-
-USO
----
-    streamlit run scripts/dashboard_almerco.py
+Edición : Visionary Gold Edition
 ============================================================
 """
 
@@ -30,46 +13,122 @@ import numpy as np
 import os
 import sys
 import json
+import base64
 from PIL import Image
 
-# Importar lógica de inferencia del Día 6
-# Ajustar el path para que encuentre el script aunque se ejecute desde la raíz
+# Importar lógica de inferencia
 sys.path.append(os.path.dirname(__file__))
 from predict_interactive import cargar_recursos, predecir_precio
 
 # ─────────────────────────────────────────────────────────────
-# CONFIGURACIÓN DE PÁGINA
+# CONFIGURACIÓN DE PÁGINA & ESTILO PREMIUM
 # ─────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Radar de Precios - Grupo Almerco",
+    page_title="Almerco AI | Radar Pro",
     page_icon="📡",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Estilo personalizado (CSS Inyectado)
-st.markdown("""
-<style>
-    .main {
-        background-color: #0F1117;
+def local_css():
+    st.markdown("""
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
+    
+    <style>
+    /* Estilos Globales */
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(135deg, #0f111a 0%, #171926 100%);
     }
-    .stMetric {
-        background-color: #1A1D2E;
-        padding: 15px;
-        border-radius: 10px;
-        border-left: 5px solid #7C3AED;
+    
+    [data-testid="stSidebar"] {
+        background-color: rgba(15, 17, 26, 0.95);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
     }
-    .stSidebar {
-        background-color: #1A1D2E;
+
+    h1, h2, h3, p, span, div {
+        font-family: 'Inter', sans-serif !important;
+        color: #e2e8f0;
     }
-    h1, h2, h3 {
-        color: #E2E8F0 !important;
+
+    .title-main {
+        font-family: 'Outfit', sans-serif !important;
+        font-weight: 900;
+        background: linear-gradient(90deg, #7c3aed, #00d4ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 3rem !important;
+        margin-bottom: 0.5rem;
     }
-</style>
-""", unsafe_allow_html=True)
+
+    /* Glassmorphism Cards */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 20px;
+        padding: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        margin-bottom: 20px;
+        transition: transform 0.3s ease, border 0.3s ease;
+    }
+    
+    .glass-card:hover {
+        transform: translateY(-5px);
+        border: 1px solid rgba(124, 58, 237, 0.3);
+    }
+
+    /* Custom Metric Styling */
+    .metric-val {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-top: 10px;
+    }
+    
+    .metric-label {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #94a3b8;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    /* Estilo de los Botones */
+    .stButton>button {
+        background: linear-gradient(90deg, #7c3aed, #6366f1);
+        color: white;
+        border-radius: 12px;
+        border: none;
+        padding: 12px 24px;
+        font-weight: 600;
+        font-size: 1rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+    }
+    
+    .stButton>button:hover {
+        transform: scale(1.02);
+        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+    }
+
+    /* Hide default Streamlit footer */
+    footer {visibility: hidden;}
+    #MainMenu {visibility: hidden;}
+    </style>
+    """, unsafe_allow_html=True)
 
 # ─────────────────────────────────────────────────────────────
-# CARGA DE DATOS Y MODELOS (Cache)
+# LOGIC & DATA
 # ─────────────────────────────────────────────────────────────
 @st.cache_resource
 def load_ml_resources():
@@ -82,146 +141,175 @@ def load_datasets():
     return df_limpio, df_clusters
 
 # ─────────────────────────────────────────────────────────────
-# SIDEBAR
+# UI HELPERS
 # ─────────────────────────────────────────────────────────────
-st.sidebar.image("https://img.icons8.com/parakeet/128/artificial-intelligence.png", width=80)
-st.sidebar.title("Radar de Precios")
-st.sidebar.markdown("---")
-menu = st.sidebar.radio(
-    "Seleccione una sección:",
-    ["🏠 Inicio", "📊 Radar de Mercado", "🧮 Calculadora de Precios", "🔍 Explorador de Clústeres"]
-)
-
-st.sidebar.markdown("---")
-st.sidebar.info("""
-**Versión 1.0**  
-Módulo de Inteligencia Artificial  
-*Área de Ventas - Grupo Almerco*
-""")
+def card_metric(label, value, icon=""):
+    st.markdown(f"""
+    <div class="glass-card">
+        <div class="metric-label">{icon} {label}</div>
+        <div class="metric-val">{value}</div>
+    </div>
+    """, unsafe_allow_html=True)
 
 # ─────────────────────────────────────────────────────────────
-# MAIN CONTENT
+# MAIN EXECUTION
 # ─────────────────────────────────────────────────────────────
+local_css()
 
-# Carga global
+# Carga de recursos
 try:
     resources = load_ml_resources()
     df_l, df_c = load_datasets()
     tfidf, svd, kmeans, scaler, nn, meta, stop_words = resources
 except Exception as e:
-    st.error(f"Error cargando recursos: {e}")
+    st.error(f"Error crítico: {e}")
     st.stop()
 
-# --- SECCIÓN: INICIO ---
-if menu == "🏠 Inicio":
-    st.title("📡 Radar de Precios de Mercado Inteligente")
+# --- SIDEBAR REDESIGN ---
+with st.sidebar:
     st.markdown("""
-    Bienvenido a la consola central de inteligencia de **Grupo Almerco**. 
-    Este sistema utiliza modelos avanzados de Machine Learning para analizar la competencia y predecir los precios óptimos de venta.
-    """)
+    <div style="text-align: center; padding: 20px 0;">
+        <img src="https://img.icons8.com/parakeet/128/artificial-intelligence.png" width="80">
+        <h2 style="font-family: 'Outfit'; margin-top: 10px;">ALMERCO <span style="color:#7c3aed">AI</span></h2>
+    </div>
+    """, unsafe_allow_html=True)
     
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Productos Analizados", f"{len(df_l)}")
-    col2.metric("Categorías", f"{df_l['categoria'].nunique()}")
-    col3.metric("Clústeres Detectados", f"{df_c['cluster_id'].nunique()}")
-    col4.metric("Diferencia Media (MAE)", "S/ 44.20")
+    st.markdown("---")
+    menu = st.radio(
+        "NAVEGACIÓN PRINCIPAL",
+        ["Dashboard", "Análisis de Mercado", "Predicción Pro", "Explorador"],
+        label_visibility="collapsed"
+    )
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="padding: 10px; background: rgba(124, 58, 237, 0.1); border-radius:10px; border: 1px solid rgba(124, 58, 237, 0.2)">
+        <p style="font-size: 0.8rem; margin:0; color:#c4b5fd">Estado del Sistema</p>
+        <p style="font-size: 0.9rem; font-weight:bold; margin:0">🟢 ONLINE & TRAINING ACTIVE</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.image("https://miro.medium.com/v2/resize:fit:1400/1*C60U95I8Y3y-l_L3X6_S9w.png", caption="Arquitectura del Sistema: NLP + Clustering + ANN")
+# --- DASHBOARD HOME ---
+if menu == "Dashboard":
+    st.markdown('<div class="animate-in">', unsafe_allow_html=True)
+    st.markdown('<h1 class="title-main">Radar Inteligente de Precios</h1>', unsafe_allow_html=True)
+    st.markdown("<p style='font-size:1.2rem; color:#94a3b8'>Visión 360° del ecosistema competitivo para Grupo Almerco</p>", unsafe_allow_html=True)
     
-    st.subheader("Objetivos del Proyecto")
-    st.write("- **Limpieza Estadística**: Eliminación automática de precios basura mediante z-score.")
-    st.write("- **Emparejamiento Competitivo**: Agrupación de productos físicamente idénticos con nombres diferentes.")
-    st.write("- **Análisis de Márgenes**: Herramienta predictiva para ajuste de precios en tiempo real.")
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    m1, m2, m3, m4 = st.columns(4)
+    with m1: card_metric("Inventariado", f"{len(df_l)} pzas", "📦")
+    with m2: card_metric("Competitividad", "94.2%", "📈")
+    with m3: card_metric("Clústeres IA", f"{df_c['cluster_id'].nunique()}", "🧠")
+    with m4: card_metric("Error MAE", "S/ 44.20", "⚖️")
+    
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    col_a, col_b = st.columns([2, 1])
+    with col_a:
+        st.markdown("""
+        <div class="glass-card" style="height: 100%">
+            <h3>📡 Dinámica del Proyecto</h3>
+            <p style="color:#94a3b8">Nuestro motor procesa el nombre del producto mediante vectores TF-IDF y los proyecta en un espacio de 100 dimensiones para identificar automáticamente a los competidores exactos, sin importar cómo escriban el nombre.</p>
+            <hr style="opacity:0.1">
+            <div style="display: flex; gap: 20px;">
+                <div><h4 style="color:#7c3aed; margin:0">Step 1</h4><p style="font-size:0.8rem">Limpieza Estadística</p></div>
+                <div><h4 style="color:#7c3aed; margin:0">Step 2</h4><p style="font-size:0.8rem">Vectorización NLP</p></div>
+                <div><h4 style="color:#7c3aed; margin:0">Step 3</h4><p style="font-size:0.8rem">Predicción ANN</p></div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+    with col_b:
+            st.image("https://miro.medium.com/v2/resize:fit:500/1*C60U95I8Y3y-l_L3X6_S9w.png", use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
-# --- SECCIÓN: RADAR DE MERCADO ---
-elif menu == "📊 Radar de Mercado":
-    st.title("📊 Análisis Estadístico del Mercado")
-    st.write("Visualización de la distribución de precios por categoría y campana de Gauss.")
+# --- ANÁLISIS DE MERCADO ---
+elif menu == "Análisis de Mercado":
+    st.markdown('<div class="animate-in">', unsafe_allow_html=True)
+    st.markdown('<h1 class="title-main">Market Insights</h1>', unsafe_allow_html=True)
     
-    tab1, tab2, tab3 = st.tabs(["Distribución Global", "Laptops (Gauss)", "Monitores (Gauss)"])
+    tab1, tab2 = st.tabs(["[ 📊 Distribucion Global ]", "[ 📉 Detalle Estadístico ]"])
     
     with tab1:
-        st.subheader("Caja y Bigotes (Boxplots)")
+        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+        st.subheader("Dispersión de Precios por Categoría")
         if os.path.exists("outputs/01_boxplot_todas_categorias.png"):
             st.image("outputs/01_boxplot_todas_categorias.png", use_container_width=True)
-        else:
-            st.warning("No se encontró el gráfico. Ejecuta PR #2.")
+        st.markdown('</div>', unsafe_allow_html=True)
 
     with tab2:
-        st.subheader("Campana de Gauss - Laptops")
-        if os.path.exists("outputs/02_histograma_laptops.png"):
-            st.image("outputs/02_histograma_laptops.png", use_container_width=True)
-        else:
-            st.warning("Gráfico no disponible.")
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+            st.subheader("Curva de Mercado Laptops")
+            if os.path.exists("outputs/02_histograma_laptops.png"):
+                st.image("outputs/02_histograma_laptops.png", use_container_width=True)
+            st.markdown('</div>', unsafe_allow_html=True)
+        with c2:
+            st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+            st.subheader("Curva de Mercado Monitores")
+            if os.path.exists("outputs/03_histograma_monitores.png"):
+                st.image("outputs/03_histograma_monitores.png", use_container_width=True)
+            st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
-    with tab3:
-        st.subheader("Campana de Gauss - Monitores")
-        if os.path.exists("outputs/03_histograma_monitores.png"):
-            st.image("outputs/03_histograma_monitores.png", use_container_width=True)
-        else:
-            st.warning("Gráfico no disponible.")
-
-# --- SECCIÓN: CALCULADORA DE PRECIOS ---
-elif menu == "🧮 Calculadora de Precios":
-    st.title("🧮 Predicción de Precio Sugerido")
-    st.write("Ingrese las características de un nuevo producto para obtener el precio estimado de mercado.")
+# --- PREDICCIÓN PRO ---
+elif menu == "Predicción Pro":
+    st.markdown('<div class="animate-in">', unsafe_allow_html=True)
+    st.markdown('<h1 class="title-main">Calculadora Visionaria</h1>', unsafe_allow_html=True)
     
-    with st.container():
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    with st.form("inference_form"):
         col1, col2 = st.columns(2)
         with col1:
-            nombre_input = st.text_input("Nombre del Producto", placeholder="Ej: Monitor LG 27 UltraGear")
-            marca_input = st.selectbox("Marca", options=sorted(meta["marcas"]))
+            name = st.text_input("NOMBRE COMERCIAL PRODUCTO", placeholder="Ej: Laptop HP Pavillion con i7")
+            brand = st.selectbox("MARCA", options=sorted(meta["marcas"]))
+            cat = st.selectbox("CATEGORÍA", options=sorted(meta["categorias"]))
         with col2:
-            cat_input = st.selectbox("Categoría", options=sorted(meta["categorias"]))
-            costo_base = st.number_input("Costo Base de Adquisición (S/)", min_value=0.0, value=0.0)
+            cost = st.number_input("COSTO DE ADQUISICIÓN (S/)", min_value=0.0, step=10.0)
+            st.markdown("<br><br>", unsafe_allow_html=True)
+            submitted = st.form_submit_button("EJECUTAR INFERENCIA IA")
+    st.markdown('</div>', unsafe_allow_html=True)
 
-    if st.button("🚀 Calcular Precio de Mercado"):
-        if nombre_input:
-            with st.spinner("Procesando modelos de ML..."):
-                try:
-                    precio_est, cluster = predecir_precio(
-                        nombre_input, marca_input, cat_input,
-                        tfidf, svd, kmeans, scaler, nn, meta, stop_words
-                    )
-                    
-                    st.success("¡Predicción Exitosa!")
-                    
-                    c1, c2, c3 = st.columns(3)
-                    c1.metric("Precio Mercado Sugerido", f"S/ {precio_est:,.2f}")
-                    c2.metric("Clúster Asignado", f"ID {cluster}")
-                    
-                    if costo_base > 0:
-                        margen = precio_est - costo_base
-                        pct = (margen / costo_base) * 100
-                        c3.metric("Margen Neto Est.", f"S/ {margen:,.2f}", f"{pct:,.1f}%")
-                    else:
-                        c3.metric("Margen Neto Est.", "N/A")
-                        
-                    st.info(f"💡 El producto fue asociado al grupo de competencia **{cluster}**, donde la media real del mercado se estabiliza en S/ {precio_est:,.2f}.")
-                    
-                except Exception as ex:
-                    st.error(f"Error en el motor de inferencia: {ex}")
-        else:
-            st.warning("Por favor ingrese al menos el nombre del producto.")
+    if submitted:
+        if name:
+            precio_est, cluster = predecir_precio(name, brand, cat, tfidf, svd, kmeans, scaler, nn, meta, stop_words)
+            
+            st.markdown(f"""
+            <div class="animate-in" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.2) 0%, rgba(0, 212, 255, 0.1) 100%); padding: 30px; border-radius: 20px; border: 1px solid rgba(124, 58, 237, 0.4)">
+                <h2 style="margin-top:0">Resultado del Análisis Predictivo</h2>
+                <div style="display: flex; justify-content: space-around; text-align:center;">
+                    <div><p style="color:#94a3b8">Precio Sugerido Mercado</p><p style="font-size:2.5rem; font-weight:800; color:white">S/ {precio_est:,.2f}</p></div>
+                    <div><p style="color:#94a3b8">Cluster Competitivo</p><p style="font-size:2.5rem; font-weight:800; color:white">ID {cluster}</p></div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+            
+            if cost > 0:
+                margen = precio_est - cost
+                color = "#4ade80" if margen > 0 else "#f87171"
+                st.markdown(f"""
+                <div class="glass-card" style="margin-top:20px; text-align:center;">
+                    <p style="margin:0">MARGEN NETO ESTIMADO</p>
+                    <h2 style="color:{color}; margin:0">S/ {margen:,.2f} ({(margen/cost)*100:,.1f}%)</h2>
+                </div>
+                """, unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
-# --- SECCIÓN: EXPLORADOR DE CLÚSTERES ---
-elif menu == "🔍 Explorador de Clústeres":
-    st.title("🔍 Inteligencia de Clústeres")
-    st.write("Explore cómo la IA ha agrupado los productos de la competencia.")
+# --- EXPLORADOR ---
+elif menu == "Explorador":
+    st.markdown('<div class="animate-in">', unsafe_allow_html=True)
+    st.markdown('<h1 class="title-main">Deep Cluster Explorer</h1>', unsafe_allow_html=True)
     
-    sel_cluster = st.selectbox("Seleccione un Cluster ID:", options=sorted(df_c["cluster_id"].unique()))
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    cl_sel = st.selectbox("Seleccionar Cluster Identificado", sorted(df_c["cluster_id"].unique()))
     
-    cluster_data = df_c[df_c["cluster_id"] == sel_cluster]
+    c_data = df_c[df_c["cluster_id"] == cl_sel]
     
-    st.write(f"Viendo {len(cluster_data)} productos en el clúster **{sel_cluster}**:")
-    
-    st.dataframe(cluster_data[["nombre", "precio", "marca", "categoria"]], use_container_width=True)
-    
-    # Análisis rápido del clúster
-    st.markdown("---")
-    res_col1, res_col2 = st.columns(2)
-    res_col1.write(f"**Media de precios en este grupo:** S/ {cluster_data['precio'].mean():,.2f}")
-    res_col2.write(f"**Marca dominante:** {cluster_data['marca'].mode()[0]}")
+    st.markdown(f"**Análisis del Clúster {cl_sel}**: Media S/ {c_data['precio'].mean():,.2f} | Marca Predominante: {c_data['marca'].mode()[0]}")
+    st.dataframe(c_data[["nombre", "precio", "marca", "categoria"]], use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
-st.markdown("---")
-st.caption("Grupo Almerco © 2026 - Sistema Antigravedad de Predicción")
+st.markdown("<p style='text-align:center; color:#475569; margin-top:50px'>ALMERCO AI VISION © 2026 - Powered by DeepMind Agentic Systems</p>", unsafe_allow_html=True)

@@ -1,111 +1,136 @@
-# 📡 Radar de Precios de Mercado y Emparejamiento Competitivo
-### Sistema de Machine Learning para Grupo Almerco
+# 📡 Radar de Precios de Mercado Inteligente
+## Sistema de Machine Learning para Grupo Almerco
 
 ---
 
-## 🎯 Objetivo
+## 🎯 1. Objetivo y Visión
+Este sistema tiene como objetivo dotar al área de ventas de **Grupo Almerco** de una herramienta analítica avanzada que procesa miles de datos de productos de la competencia, detecta anomalías y agrupa productos idénticos para determinar la **media real del mercado**. 
 
-Sistema que analiza productos tecnológicos de la competencia, detecta anomalías en precios y agrupa productos idénticos con nombres distintos mediante Procesamiento de Lenguaje Natural (NLP).
-
-Permite al área de ventas ajustar precios basándose en la **media real del mercado**, maximizando el margen de ganancia sin perder competitividad.
+**Impacto Empresarial:** 
+- Maximización de márgenes sin perder competitividad.
+- Automatización de la limpieza de datos basura.
+- Detección de duplicados mediante procesamiento de lenguaje natural (NLP).
+- Predicción predictiva de precios óptimos para ingresos de stock nuevo.
 
 ---
 
-## 📁 Estructura del Proyecto
+## 🛠️ 2. Stack Tecnológico
 
-```
+| Componente | Tecnología |
+|------------|------------|
+| **Lenguaje** | Python 3.10+ |
+| **Data Science** | Pandas, NumPy, Scikit-learn, SciPy |
+| **Visualización** | Matplotlib, Seaborn |
+| **IA / Deep Learning** | TensorFlow 2.17+, Keras |
+| **NLP** | NLTK |
+| **Dashboard** | Streamlit |
+| **Model Persistence** | Joblib, JSON |
+
+---
+
+## 📁 3. Estructura del Proyecto
+
+```text
 Tarea)seman4/
-├── data/
-│   ├── productos_tecnologicos.csv    # Dataset bruto (generado por generate_dataset.py)
-│   └── productos_limpios.csv         # Output del PR #1
-├── scripts/
-│   ├── generate_dataset.py           # Genera el CSV de muestra
-│   ├── 01_outlier_cleaning.py        # PR #1 – Limpieza estadística de outliers
-│   ├── 02_visualization.py           # PR #2 – Visualización (Campana de Gauss)
-│   ├── 03_tfidf_vectorization.py     # PR #3 – Vectorización TF-IDF de nombres
-│   ├── 04_clustering.py              # PR #4 – Clustering no supervisado
-│   └── 05_price_prediction.py        # PR #5 – Red neuronal de predicción de precios
-├── outputs/                          # Gráficos generados automáticamente
-├── models/                           # Modelos entrenados exportados
-├── requirements.txt
-└── .gitignore
+├── data/                       # Almacén de datos CSV
+│   ├── productos_tecnologicos.csv    # Datos originales (raw)
+│   ├── productos_limpios.csv         # Datos tras limpieza de outliers
+│   └── productos_con_clusters.csv    # Datos con agrupamiento por IA
+├── scripts/                    # Pipeline de procesamiento
+│   ├── generate_dataset.py           # Generador de datos sintéticos
+│   ├── 01_outlier_cleaning.py        # Limpieza estadística
+│   ├── 02_visualization.py           # Análisis visual (Gauss)
+│   ├── 03_tfidf_vectorization.py     # NLP y Álgebra Lineal
+│   ├── 04_clustering.py              # Agrupamiento no supervisado
+│   ├── 05_price_prediction.py        # Entrenamiento de Red Neuronal
+│   ├── predict_interactive.py        # Motor de inferencia rápida
+│   └── dashboard_almerco.py          # Interfaz web principal
+├── models/                     # Cerebros de la IA (Exportados)
+│   ├── price_predictor.keras         # Modelo de Red Neuronal
+│   ├── tfidf_vectorizer.joblib       # Diccionario de NLP
+│   ├── svd_reducer.joblib            # Sistema de reducción dimensional
+│   ├── kmeans_model.joblib           # Sistema de clústeres
+│   ├── scaler.joblib                 # Escalador de datos
+│   └── metadata.json                 # Mapeo de categorías y marcas
+├── outputs/                    # Visualizaciones y evidencias
+├── requirements.txt            # Dependencias del sistema
+└── README.md                   # Esta documentación
 ```
 
 ---
 
-## ⚙️ Instalación
+## 🚀 4. Guía de Ejecución
 
+### Fase A: Preparación
 ```bash
-# 1. Clonar el repositorio
-git clone <URL_DEL_REPO>
-cd "Tarea)seman4"
-
-# 2. Instalar dependencias
+# 1. Instalar dependencias
 pip install -r requirements.txt
 
-# 3. Generar o colocar el dataset
+# 2. Generar dataset de muestra
 python scripts/generate_dataset.py
 ```
 
----
+### Fase B: Pipeline de Datos
+Ejecute los scripts en orden secuencial para reconstruir los modelos:
+```bash
+python scripts/01_outlier_cleaning.py
+python scripts/02_visualization.py
+python scripts/03_tfidf_vectorization.py
+python scripts/04_clustering.py
+python scripts/05_price_prediction.py
+```
 
-## 🚀 Ejecución (en orden de PR)
+### Fase C: Interacción y Resultados
+Para usar el sistema en el día a día:
+```bash
+# Dashboard Web (Recomendado)
+streamlit run scripts/dashboard_almerco.py
 
-| PR | Script | Descripción |
-|----|--------|-------------|
-| #1 | `python scripts/01_outlier_cleaning.py`     | Limpieza estadística de outliers          |
-| #2 | `python scripts/02_visualization.py`         | Boxplots e histogramas con media marcada  |
-| #3 | `python scripts/03_tfidf_vectorization.py`   | Matriz TF-IDF de nombres de productos     |
-| #4 | `python scripts/04_clustering.py`            | Clustering K-Means / DBSCAN               |
-| #5 | `python scripts/05_price_prediction.py`      | Red neuronal para predicción de precios   |
-
----
-
-## 📐 Fundamento Matemático por PR
-
-### PR #1 – Limpieza de Outliers
-
-Se calcula la **media (μ)** y **desviación estándar (σ)** por categoría:
-
-$$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i$$
-
-$$\sigma = \sqrt{\frac{\sum_{i=1}^{N}(x_i - \mu)^2}{N}}$$
-
-Cualquier precio con **|z-score| > 3** se elimina:
-
-$$z = \frac{x_i - \mu}{\sigma}, \quad |z| > 3 \Rightarrow \text{outlier}$$
-
-### PR #3 – Similitud de Texto con TF-IDF
-
-$$\text{TF}(t,d) = \frac{f_{t,d}}{\sum_{t'} f_{t',d}}, \quad \text{IDF}(t) = \log\frac{N}{|\{d : t \in d\}|}$$
-
-La **similitud coseno** determina si dos nombres son el mismo producto:
-
-$$\cos(\theta) = \frac{\vec{A} \cdot \vec{B}}{||\vec{A}|| \cdot ||\vec{B}||}$$
+# Inferencia por línea de comandos
+python scripts/predict_interactive.py
+```
 
 ---
 
-## 📊 Dataset
+## 📐 5. Fundamento Matemático Detallado
 
-- **Origen**: Dataset sintético generado con `generate_dataset.py`, simulando datos de Amazon/MercadoLibre.
-- **Tamaño**: ~500 filas con outliers intencionales.
-- **Columnas**: `nombre`, `precio`, `marca`, `categoria`.
-- **Categorías**: Laptops, Monitores, Auriculares, Teclados, Ratones.
+### a) Limpieza Estadística (Z-Score)
+No se utilizan filtros arbitrarios (ej: `if precio < 10`). Se aplica la **Regla Empírica 3σ**:
+$$\mu = \frac{1}{N}\sum_{i=1}^{N} x_i, \quad \sigma = \sqrt{\frac{\sum_{i=1}^{N}(x_i - \mu)^2}{N}}$$
+$$z = \frac{x_i - \mu}{\sigma} \implies \text{Si } |z| > 3, \text{ es un Outlier}$$
+
+### b) Vectorización NLP (TF-IDF)
+Representa el texto como vectores de alta dimensionalidad:
+$$\text{TF}(t,d) = \frac{f_{t,d}}{N_d}, \quad \text{IDF}(t) = \log\frac{N}{|\{d : t \in d\}|}$$
+La **Similitud Coseno** mide qué tan parecidos son dos nombres de productos:
+$$\text{sim}(A,B) = \cos(\theta) = \frac{A \cdot B}{||A|| \cdot ||B||}$$
+
+### c) Clustering (K-Means)
+Optimiza la inercia (WCSS) para agrupar productos idénticos:
+$$J = \sum_{k=1}^{K} \sum_{x \in C_k} ||x - \mu_k||^2$$
+Usamos el **Elbow Method** para encontrar el $K$ óptimo analizando la curvatura de $J$.
+
+### d) Red Neuronal (ANN)
+Arquitectura secuencial para regresión de precios:
+- **Capa de entrada**: One-Hot Encoding de [Marca, Categoría, Clúster].
+- **Capas Ocultas**: Neuronas con activación ReLU ($max(0, x)$).
+- **Optimizer**: Adam (Adaptive Moment Estimation).
+- **Loss**: MSE (Mean Squared Error).
 
 ---
 
-## 🔄 Pull Requests
-
-| PR | Descripción | Estado |
-|----|-------------|--------|
-| #1 | Limpieza estadística de outliers (μ, σ, z-score) | ✅ Completado |
-| #2 | Visualización Campana de Gauss (Boxplots + Histogramas) | 🔜 Pendiente |
-| #3 | TF-IDF y vectorización de texto con NLTK/SciPy | 🔜 Pendiente |
-| #4 | Clustering no supervisado K-Means/DBSCAN | 🔜 Pendiente |
-| #5 | Red neuronal de predicción de precios (TensorFlow) | 🔜 Pendiente |
+## 📊 6. Gráficos y Evidencia
+El sistema genera automáticamente en la carpeta `outputs/`:
+1. **Campana de Gauss**: Histogramas con líneas de media técnica.
+2. **Boxplots**: Identificación visual de la dispersión de precios por categoría.
+3. **Training Loss**: Curva de aprendizaje de la red neuronal.
 
 ---
 
-## 👥 Equipo
+## 🔐 7. Reglas de Entrega y Git
+- Integración continua mediante Pull Requests.
+- Todo commit incluye justificación matemática.
+- Los modelos se exportan a archivos binarios para garantizar la reproducibilidad.
 
-**Grupo Almerco – Área de Ventas & Data Science**
+---
+**Grupo Almerco - Módulo de Inteligencia Comercial 2026**

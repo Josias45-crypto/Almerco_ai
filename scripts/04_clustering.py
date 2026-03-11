@@ -66,6 +66,7 @@ SALIDAS
 import os
 import sys
 import warnings
+import joblib
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
@@ -86,6 +87,8 @@ warnings.filterwarnings("ignore", category=UserWarning)
 INPUT_CSV   = "data/productos_limpios.csv"
 INPUT_NPZ   = "outputs/matriz_tfidf.npz"
 OUTPUT_CSV  = "data/productos_con_clusters.csv"
+SVD_PATH    = "models/svd_reducer.joblib"
+KMEANS_PATH = "models/kmeans_model.joblib"
 OUTPUT_DIR  = "outputs"
 
 K_MIN, K_MAX  = 2, 20       # rango de K a evaluar en el Elbow Method
@@ -143,7 +146,7 @@ def reducir_dimensionalidad(matriz, n_componentes: int = 100):
     print(f"   SVD: {n_comp_real} componentes explican {varianza_explicada*100:.1f}% de la varianza")
 
     # L2-normalizar para que la distancia euclidiana ≈ distancia coseno
-    return normalize(matriz_reducida, norm="l2")
+    return normalize(matriz_reducida, norm="l2"), svd
 
 
 def calcular_elbow(X: np.ndarray) -> tuple[list, list]:
@@ -290,7 +293,7 @@ def main():
 
     # 3. Reducción de dimensionalidad (SVD)
     print("🔬 Reduciendo dimensionalidad con SVD (Latent Semantic Analysis) …")
-    X = reducir_dimensionalidad(matriz, n_componentes=100)
+    X, svd_model = reducir_dimensionalidad(matriz, n_componentes=100)
 
     # 4. Elbow Method + Silhouette Score para elegir K
     print("\n📊 Calculando Elbow Method y Silhouette Score …")
@@ -305,6 +308,13 @@ def main():
 
     # 6. Agregar cluster_id al DataFrame
     df["cluster_id"] = labels
+
+    # 7. Guardar Modelos (SVD y K-Means) para inferencia
+    os.makedirs("models", exist_ok=True)
+    joblib.dump(svd_model, SVD_PATH)
+    joblib.dump(km, KMEANS_PATH)
+    print(f"💾 Reductor SVD guardado : {SVD_PATH}")
+    print(f"💾 Modelo KMeans guardado: {KMEANS_PATH}")
 
     # Estadísticos por clúster
     print("\n── Resumen de Clústeres ─────────────────────────────────────────\n")

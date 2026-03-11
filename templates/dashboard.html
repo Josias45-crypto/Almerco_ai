@@ -20,22 +20,27 @@
                 <h2 style="margin-top: 15px; font-family: 'Outfit';">ALMERCO <span style="color: var(--accent-primary)">AI</span></h2>
             </div>
             
-            <nav>
+            <nav style="flex-grow: 1;">
                 <ul style="list-style: none;">
-                    <li style="margin-bottom: 20px;">
-                        <a href="/" style="color: white; text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 10px;">
+                    <li>
+                        <a href="/" class="{{ 'active' if page == 'dashboard' else '' }}">
                             <span>🏠</span> Dashboard
                         </a>
                     </li>
-                    <li style="margin-bottom: 20px; opacity: 0.6;">
-                        <a href="#" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                    <li>
+                        <a href="/analitica" class="{{ 'active' if page == 'analitica' else '' }}">
                             <span>📊</span> Analítica
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/explorador" class="{{ 'active' if page == 'explorador' else '' }}">
+                            <span>🧠</span> Explorador
                         </a>
                     </li>
                 </ul>
             </nav>
 
-            <div style="margin-top: auto; padding: 20px; background: rgba(124, 58, 237, 0.1); border-radius: 12px; border: 1px solid rgba(124, 58, 237, 0.2); position: absolute; bottom: 30px; width: 220px;">
+            <div style="padding: 20px; background: rgba(124, 58, 237, 0.1); border-radius: 12px; border: 1px solid rgba(124, 58, 237, 0.2);">
                 <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">SISTEMA</p>
                 <p style="font-size: 0.85rem; font-weight: bold; margin: 0; color: #4ade80;">🟢 ONLINE</p>
             </div>
@@ -43,23 +48,24 @@
 
         <!-- Main Content -->
         <main class="main-content">
+            {% if page == 'dashboard' %}
             <header class="animate-up">
                 <h1 class="title-main gradient-text" style="font-size: 2.5rem; margin-bottom: 10px;">Radar de Precios Visionario</h1>
                 <p style="color: var(--text-muted); font-size: 1.1rem;">Motor de Inteligencia Artificial para el área de ventas</p>
             </header>
 
-            <div class="grid-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 40px;">
+            <div class="dashboard-grid">
                 <!-- Calculator Section -->
                 <section class="glass-card animate-up" style="animation-delay: 0.1s;">
-                    <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    <h3 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
                         <span>🧮</span> Calculadora de Inferencia
                     </h3>
-                    <form id="prediction-form">
+                    <form id="prediction-form" style="flex-grow: 1; display: flex; flex-direction: column;">
                         <div class="input-group">
                             <label>Nombre del Producto</label>
                             <input type="text" id="nombre" placeholder="Ej: Laptop HP Pavilion con i7" required>
                         </div>
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                             <div class="input-group">
                                 <label>Marca</label>
                                 <select id="marca">
@@ -77,42 +83,131 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="input-group">
+                        <div class="input-group" style="margin-bottom: 30px;">
                             <label>Costo de Adquisición (S/)</label>
                             <input type="number" id="costo" value="0.00" step="0.1">
                         </div>
-                        <button type="submit" class="btn-primary" id="btn-predict">EJECUTAR PREDICCIÓN</button>
+                        <div style="margin-top: auto;">
+                            <button type="submit" class="btn-primary" id="btn-predict">EJECUTAR PREDICCIÓN</button>
+                        </div>
                     </form>
                 </section>
 
                 <!-- Results Section -->
-                <section class="glass-card animate-up" style="animation-delay: 0.2s; border-color: rgba(124, 58, 237, 0.2); background: linear-gradient(135deg, rgba(124, 58, 237, 0.05), transparent);">
-                    <h3 style="margin-bottom: 20px;">Resultado de IA</h3>
+                <section class="glass-card animate-up" style="animation-delay: 0.2s; border-color: rgba(124, 58, 237, 0.2); background: linear-gradient(135deg, rgba(124, 58, 237, 0.05), transparent); justify-content: center;">
+                    <h3 style="margin-bottom: 25px;">Resultado de IA</h3>
                     <div id="loading" style="display: none; text-align: center; padding: 40px;">
                         <div style="border: 4px solid rgba(255,255,255,0.1); border-left-color: var(--accent-primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
-                        <p style="margin-top: 15px; color: var(--text-muted);">Procesando vectores...</p>
+                        <p style="margin-top: 20px; color: var(--text-muted);">Procesando vectores...</p>
                     </div>
-                    <div id="results-display" style="display: none;">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: center; margin-top: 20px;">
+                    <div id="results-display" style="display: none; flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; text-align: center;">
                             <div class="metric-box">
                                 <h4>PRECIO SUGERIDO</h4>
-                                <div class="value" id="res-precio">S/ 0.00</div>
+                                <div class="value" id="res-precio" style="font-size: 2.8rem;">S/ 0.00</div>
                             </div>
                             <div class="metric-box">
                                 <h4>CLUSTER ID</h4>
-                                <div class="value" id="res-cluster">--</div>
+                                <div class="value" id="res-cluster" style="font-size: 2.8rem;">--</div>
                             </div>
                         </div>
-                        <div id="margin-box" class="glass-card" style="margin-top: 30px; text-align: center; background: rgba(0,0,0,0.2);">
+                        <div id="margin-box" class="glass-card" style="margin-top: 30px; text-align: center; background: rgba(0,0,0,0.2); padding: 15px;">
                             <h4 style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 5px;">MARGEN NETO ESTIMADO</h4>
                             <div id="res-margen" style="font-size: 1.8rem; font-weight: 800;">S/ 0.00</div>
                         </div>
+
+                        <!-- Mini Table for Competitors -->
+                        <div style="margin-top: 15px;">
+                            <h4 style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">🎯 COMPETIDORES EN ESTE CLÚSTER</h4>
+                            <table style="font-size: 0.75rem; margin-top: 0;">
+                                <tbody id="res-competitors">
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div id="placeholder" style="text-align: center; padding: 60px; color: var(--text-muted); border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px;">
-                        <p>Ingrese los datos y presione el botón para ver la sugerencia de precios.</p>
+                    <div id="placeholder" style="text-align: center; padding: 80px 40px; color: var(--text-muted); border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px; flex-grow: 1; display: flex; align-items: center; justify-content: center;">
+                        <p style="font-size: 1.1rem;">Ingrese los datos y presione el botón para ver la sugerencia de precios.</p>
                     </div>
                 </section>
             </div>
+            {% elif page == 'analitica' %}
+            <header class="animate-up">
+                <h1 class="title-main gradient-text" style="font-size: 2.5rem; margin-bottom: 10px;">Analítica de Mercado</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem;">Análisis estadístico y curvas de distribución de precios</p>
+            </header>
+
+            <div style="margin-top: 40px;">
+                <div class="glass-card animate-up" style="animation-delay: 0.1s;">
+                    <h3>📊 Resumen Global de Precios</h3>
+                    <img src="{{ url_for('static', filename='outputs/01_boxplot_todas_categorias.png') }}" class="chart-img" style="margin-top: 20px;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                    <div class="glass-card animate-up" style="animation-delay: 0.2s;">
+                        <h3>📉 Curva de Gauss: Laptops</h3>
+                        <img src="{{ url_for('static', filename='outputs/02_histograma_laptops.png') }}" class="chart-img" style="margin-top: 20px;">
+                    </div>
+                    <div class="glass-card animate-up" style="animation-delay: 0.3s;">
+                        <h3>📉 Curva de Gauss: Monitores</h3>
+                        <img src="{{ url_for('static', filename='outputs/03_histograma_monitores.png') }}" class="chart-img" style="margin-top: 20px;">
+                    </div>
+                </div>
+            </div>
+            {% elif page == 'explorador' %}
+            <header class="animate-up">
+                <h1 class="title-main gradient-text" style="font-size: 2.5rem; margin-bottom: 10px;">Explorador de Clústeres</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem;">Agrupación automática de productos idénticos para análisis competitivo</p>
+            </header>
+
+            <div style="margin-top: 40px;">
+                <div class="glass-card animate-up" style="animation-delay: 0.1s;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Seleccione un Clúster Identificado</h3>
+                        <select id="cluster-select" style="width: 250px;">
+                            <option value="">-- Seleccionar --</option>
+                            {% for cid in cluster_ids %}
+                            <option value="{{ cid }}">Clúster ID {{ cid }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div id="cluster-loader" style="display: none; text-align: center; padding: 40px;">
+                        <div style="border: 4px solid rgba(255,255,255,0.1); border-left-color: var(--accent-primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto;"></div>
+                        <p style="margin-top: 15px; color: var(--text-muted);">Consultando base de productos...</p>
+                    </div>
+
+                    <div id="cluster-content" style="display: none;">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+                            <div class="glass-card" style="margin:0; padding: 20px; text-align: center; background: rgba(0,0,0,0.2);">
+                                <h4 style="font-size:0.75rem; color:var(--text-muted);">PRODUCTOS</h4>
+                                <div id="stat-count" style="font-size: 1.8rem; font-weight: 800;">0</div>
+                            </div>
+                            <div class="glass-card" style="margin:0; padding: 20px; text-align: center; background: rgba(0,0,0,0.2);">
+                                <h4 style="font-size:0.75rem; color:var(--text-muted);">PRECIO MEDIO</h4>
+                                <div id="stat-media" style="font-size: 1.8rem; font-weight: 800;">S/ 0.00</div>
+                            </div>
+                            <div class="glass-card" style="margin:0; padding: 20px; text-align: center; background: rgba(0,0,0,0.2);">
+                                <h4 style="font-size:0.75rem; color:var(--text-muted);">MARCA LÍDER</h4>
+                                <div id="stat-marca" style="font-size: 1.8rem; font-weight: 800;">N/A</div>
+                            </div>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nombre del Producto</th>
+                                    <th>Marca</th>
+                                    <th>Categoría</th>
+                                    <th style="text-align: right;">Precio Mercado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cluster-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
         </main>
     </div>
 
@@ -121,6 +216,7 @@
     </style>
 
     <script>
+        {% if page == 'dashboard' %}
         document.getElementById('prediction-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             
@@ -161,6 +257,15 @@
                     mElem.innerText = `S/ ${margen.toLocaleString('es-PE', {minimumFractionDigits: 2})} (${pct}%)`;
                     mElem.style.color = margen >= 0 ? '#4ade80' : '#f87171';
                     
+                    // Show competitors
+                    const compBody = document.getElementById('res-competitors');
+                    compBody.innerHTML = result.competitors.map(c => `
+                        <tr>
+                            <td style="padding: 4px 0; color: #94a3b8;">${c.nombre.substring(0, 40)}...</td>
+                            <td style="padding: 4px 0; text-align: right; color: white; font-weight: bold;">${c.precio_fmt}</td>
+                        </tr>
+                    `).join('');
+
                     loader.style.display = 'none';
                     display.style.display = 'block';
                 } else {
@@ -172,6 +277,46 @@
                 btn.disabled = false;
             }
         });
+        {% endif %}
+
+        {% if page == 'explorador' %}
+        document.getElementById('cluster-select').addEventListener('change', async (e) => {
+            const cid = e.target.value;
+            if(!cid) return;
+
+            const loader = document.getElementById('cluster-loader');
+            const content = document.getElementById('cluster-content');
+            
+            content.style.display = 'none';
+            loader.style.display = 'block';
+
+            try {
+                const response = await fetch(`/api/cluster/${cid}`);
+                const data = await response.json();
+
+                if(data.success) {
+                    document.getElementById('stat-count').innerText = data.stats.count;
+                    document.getElementById('stat-media').innerText = data.stats.media;
+                    document.getElementById('stat-marca').innerText = data.stats.marca_top;
+
+                    const tbody = document.getElementById('cluster-table-body');
+                    tbody.innerHTML = data.products.map(p => `
+                        <tr>
+                            <td>${p.nombre}</td>
+                            <td>${p.marca}</td>
+                            <td>${p.categoria}</td>
+                            <td style="text-align: right; font-weight: bold; color: white;">${p.precio_fmt}</td>
+                        </tr>
+                    `).join('');
+
+                    loader.style.display = 'none';
+                    content.style.display = 'block';
+                }
+            } catch(err) {
+                alert('Error al consultar clúster');
+            }
+        });
+        {% endif %}
     </script>
 </body>
 </html>
